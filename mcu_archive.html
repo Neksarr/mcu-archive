@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MCU Archive</title>
+<link rel="icon" type="image/png" href="spiderlogo.png" />
+<style>
+:root{
+  --bg:#030712;
+  --bg2:#07111f;
+  --panel:#081426;
+  --panel2:#0b1b31;
+  --line:#173250;
+  --blue:#2f81f7;
+  --blue2:#67b7ff;
+  --text:#edf6ff;
+  --muted:#8fa8bf;
+  --green:#39d98a;
+  --red:#ff6b7a;
+  --amber:#ffc857;
+  --shadow:0 18px 50px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(47,129,247,.15), transparent 32rem),
+    radial-gradient(circle at 88% 16%, rgba(0,98,255,.08), transparent 25rem),
+    linear-gradient(180deg,var(--bg),#02050a 76%);
+  min-height:100vh;
+}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+.shell{width:min(1180px,92vw);margin:auto;padding:42px 0 80px}
+.hero{
+  border:1px solid var(--line);
+  background:linear-gradient(135deg,rgba(13,31,55,.94),rgba(5,12,24,.94));
+  box-shadow:var(--shadow);
+  border-radius:28px;
+  padding:32px;
+  overflow:hidden;
+  position:relative;
+}
+.hero:after{
+  content:"";
+  position:absolute;right:-80px;top:-120px;width:300px;height:300px;border-radius:50%;
+  border:1px solid rgba(103,183,255,.18);
+  box-shadow:0 0 80px rgba(47,129,247,.15) inset;
+}
+.kicker{margin:0 0 10px;color:var(--blue2);text-transform:uppercase;letter-spacing:.17em;font-size:.78rem;font-weight:800}
+h1{font-size:clamp(2.35rem,6vw,5.3rem);line-height:.95;margin:0;letter-spacing:-.055em}
+.hero p.sub{color:var(--muted);max-width:760px;line-height:1.65;margin:18px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.stat{background:rgba(2,8,18,.55);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{display:block;font-size:1.45rem}
+.stat span{color:var(--muted);font-size:.82rem}
+.toolbar{
+  position:sticky;top:0;z-index:20;
+  margin:20px 0 28px;padding:14px;
+  border:1px solid var(--line);border-radius:18px;
+  background:rgba(3,7,18,.86);backdrop-filter:blur(16px);
+  display:grid;grid-template-columns:1.5fr .7fr .9fr auto;gap:10px;box-shadow:0 8px 25px rgba(0,0,0,.25)
+}
+.search,.phase-select{
+  width:100%;border:1px solid #1b3b5f;background:#07111f;color:var(--text);border-radius:12px;padding:12px 14px;outline:none
+}
+.search:focus,.phase-select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,129,247,.12)}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap}
+.filter{
+  border:1px solid #1b3b5f;background:#081426;color:var(--muted);border-radius:12px;padding:10px 13px;cursor:pointer
+}
+.filter.active,.filter:hover{color:#fff;border-color:var(--blue);background:#0d2240}
+.phase{margin:34px 0}
+.phase-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:14px}
+.phase-head h2{font-size:1.6rem;margin:0;letter-spacing:-.03em}
+.phase-head p{margin:0;color:var(--muted);font-size:.9rem}
+.grid{display:flex;flex-direction:column;gap:14px}
+.card{
+  width:100%;min-height:212px;position:relative;overflow:hidden;
+  display:grid;grid-template-columns:108px 1fr;
+  border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,var(--panel),#06101e);
+  box-shadow:0 12px 30px rgba(0,0,0,.18);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease
+}
+.card:hover{transform:translateY(-2px);border-color:#285d91;box-shadow:0 18px 38px rgba(0,0,0,.28)}
+.poster{
+  min-height:100%;position:relative;display:flex;align-items:flex-end;padding:12px;overflow:hidden;
+  background:
+    linear-gradient(180deg,transparent 15%,rgba(2,7,14,.92)),
+    radial-gradient(circle at 35% 20%,rgba(82,170,255,.65),transparent 34%),
+    linear-gradient(145deg,#102c4f,#051120 66%);
+  border-right:1px solid var(--line)
+}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster span{position:relative;z-index:1;font-size:2.2rem;font-weight:900;letter-spacing:-.08em;color:rgba(255,255,255,.92)}
+.poster img + span{display:none}
+.card-body{padding:17px 18px 16px;display:flex;flex-direction:column}
+.topline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.entry{font-size:.72rem;font-weight:800;letter-spacing:.13em;color:var(--blue2)}
+.badge{font-size:.68rem;font-weight:800;padding:5px 8px;border-radius:999px;border:1px solid}
+.badge.on{color:#a7ffd2;border-color:rgba(57,217,138,.35);background:rgba(57,217,138,.08)}
+.badge.off{color:#ffbdc5;border-color:rgba(255,107,122,.35);background:rgba(255,107,122,.08)}
+.badge.up{color:#ffe099;border-color:rgba(255,200,87,.4);background:rgba(255,200,87,.08)}
+.badge.special{color:#d8c4ff;border-color:rgba(172,126,255,.4);background:rgba(172,126,255,.1)}
+.card h3{font-size:1.18rem;margin:9px 0 5px;line-height:1.18}
+.meta,.credits{color:var(--muted);font-size:.86rem;line-height:1.5}
+.credits{margin-top:7px;color:#b9cfe3}
+.episodes{margin-top:4px;font-size:.79rem;color:#7395b3}
+.empty{display:none;text-align:center;color:var(--muted);padding:60px 20px;border:1px dashed var(--line);border-radius:20px}
+.hidden{display:none!important}
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .toolbar{grid-template-columns:1fr 1fr}
+  .filter-row{grid-column:1/-1}
+}
+@media(max-width:560px){
+  .shell{width:min(94vw,1180px);padding-top:18px}
+  .hero{padding:24px 18px;border-radius:22px}
+  .stats{grid-template-columns:1fr 1fr}
+  .toolbar{grid-template-columns:1fr}
+  .filter-row{grid-column:auto}
+  .card{grid-template-columns:76px 1fr;min-height:190px}
+  .poster{padding:8px}
+  .poster span{font-size:1.5rem}
+  .card-body{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="hero">
+    <p class="kicker">Neksar Media Archive</p>
+    <h1>MCU Archive</h1>
+    <p class="sub">A blue-and-black personal MCU library. Search by title, filter by phase or NAS availability, and see end-credit-scene info.</p>
+    <div class="stats">
+      <div class="stat"><b id="totalStat">0</b><span>Total entries</span></div>
+      <div class="stat"><b id="nasStat">0</b><span>On NAS / local library</span></div>
+      <div class="stat"><b id="missingStat">0</b><span>Missing</span></div>
+      <div class="stat"><b id="phaseStat">0</b><span>Phases shown</span></div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <input id="search" class="search" placeholder="Search title, year, episode..." />
+    <select id="phaseSelect" class="phase-select">
+      <option value="all">All phases</option>
+      <option value="1">Phase 1</option><option value="2">Phase 2</option><option value="3">Phase 3</option>
+      <option value="4">Phase 4</option><option value="5">Phase 5</option><option value="6">Phase 6</option>
+    </select>
+    <select id="orderSelect" class="phase-select" aria-label="List order">
+      <option value="release">Release Date Order</option>
+      <option value="chronological">Chronological Order</option>
+    </select>
+    <div class="filter-row">
+      <button class="filter active" data-filter="all">All</button>
+      <button class="filter" data-filter="nas">On NAS</button>
+      <button class="filter" data-filter="missing">Missing</button>
+      <button class="filter" data-filter="upcoming">Upcoming</button>
+    </div>
+  </div>
+
+  <main id="archive"></main>
+  <div id="empty" class="empty">No MCU entries match your filters.</div>
+
+</div>
+
+<script>
+const JELLYFIN_BASE_URL = "http://localhost:8096";
+
+const JELLYFIN_IDS = {
+  "Iron Man": "3dea1579c30e8b9ca9a855460ca15a8c",
+  "The Incredible Hulk": "ffce8b167661a84d625c398e5678ee8b",
+  "Iron Man 2": "6d946224d8031bf038c37a31e2acde48",
+  "Thor": "e1d50f2c31fb2f6ced97e6519d3e2f56",
+  "Captain America: The First Avenger": "b29dd768975d7cda380d31a2ac2073d5",
+  "The Avengers": "a2eb097d84c7598b4bd56c0d8c0cc7c7",
+  "Iron Man 3": "b59ff8ffce4c178bff3393e0e266624d",
+  "Thor: The Dark World": "42b084ac20e57ab8c29efe6d686e60d5",
+  "Captain America: The Winter Soldier": "d20103c2da7a07e9763ba61484ef732b",
+  "Guardians of the Galaxy": "9dc0e504b15866a73209bb8c68592ba8",
+  "Avengers: Age of Ultron": "8e6dbbb42e65f2171376d835be29245b",
+  "Ant-Man": "5dfb25b6d8f5bd1f558398181d522003",
+  "Captain America: Civil War": "fc011e113516684e406effecaaf3a397",
+  "Doctor Strange": "8dd198de614ce580981a321a9b482c2a",
+  "Guardians of the Galaxy Vol. 2": "9859ccfae0e85bdde435fc1f6870f009",
+  "Spider-Man: Homecoming": "3434e19a89e65158fc73c31c0d8435fa",
+  "Thor: Ragnarok": "02f54f196d5d1a8d5b0f1bf87b77c7b3",
+  "Black Panther": "69099535d887c6bda0e62a65ff08e403",
+  "Avengers: Infinity War": "e4501f4a203539460cb8cf6d7e558e47",
+  "Ant-Man and the Wasp": "407c760432d679881c4ee9bd4dedceb0",
+  "Captain Marvel": "a969d6537fd2e44461eb8ebace58ce78",
+  "Avengers: Endgame": "d6cf10bc17dcbdc28fe763e80094307e",
+  "Spider-Man: Far From Home": "e4764d1dd76593b018c351edcd0191ad",
+  "Black Widow": "c167b2bad8c93e33b95df983335f69af",
+  "Shang-Chi and the Legend of the Ten Rings": "4450e4b970fab5334ca3005e60453cb2",
+  "Eternals": "83be2f3df9b61e52c12668a6fdc4df99",
+  "Spider-Man: No Way Home": "d69df4e10af48886454dd43d468210a5",
+  "Doctor Strange in the Multiverse of Madness": "dbd3b7655adfc02d150fd5ca16340372",
+  "Thor: Love and Thunder": "5c5547a2121c3e71e55f1c1c819a0059",
+  "Werewolf by Night": "4c54568d44ed075d1d16524274439d63",
+  "Black Panther: Wakanda Forever": "702790b4ea8f628a239e99b56e5ebf8a",
+  "The Guardians of the Galaxy Holiday Special": "b48c8920dde2c537e70eb6ebef9ad210",
+  "Ant-Man and the Wasp: Quantumania": "363d39c551e6dc0cdf5dceb0eef9a175",
+  "Guardians of the Galaxy Vol. 3": "28177eb0bf0e27ee6c28d4934ce72149",
+  "The Marvels": "7c9c9ae09ebb82c5de3bb517e86a5f90",
+};
+
+﻿const MCU_SERIES_NAS = {
+  "WandaVision": true,
+  "The Falcon and the Winter Soldier": true,
+  "Loki Season 1": true,
+  "Hawkeye": true,
+  "Moon Knight": true,
+  "Ms. Marvel": true,
+  "She-Hulk: Attorney at Law": true,
+  "Loki Season 2": true,
+  "Agatha All Along": true,
+};
+
+const POSTERS = {
+  "Agatha All Along": "agathallalong.jpg",
+  "Ant-Man": "antman1.jpg",
+  "Ant-Man and the Wasp": "antman2.jpg",
+  "Ant-Man and the Wasp: Quantumania": "antman3.jpg",
+  "The Avengers": "avengers1.jpg",
+  "Avengers: Age of Ultron": "avengers2.jpg",
+  "Avengers: Infinity War": "avengers3.jpg",
+  "Avengers: Endgame": "avengers4.jpg",
+  "Avengers: Doomsday": "avengers5.jpg",
+  "Avengers: Secret Wars": "avengers6.jpg",
+  "Black Panther": "blackpanther1.jpg",
+  "Black Panther: Wakanda Forever": "blackpanther2.jpg",
+  "Black Widow": "blackwidow1.jpg",
+  "Captain America: The First Avenger": "captainamerica1.jpg",
+  "Captain America: The Winter Soldier": "captainamerica2.jpg",
+  "Captain America: Civil War": "captainamerica3.jpg",
+  "Captain America: Brave New World": "captainamerica4.jpg",
+  "Captain Marvel": "captainmarvel1.jpg",
+  "Daredevil: Born Again Season 1": "daredevil1.jpg",
+  "Daredevil: Born Again Season 2": "daredevil2.jpg",
+  "Deadpool & Wolverine": "deadpool3.jpg",
+  "Doctor Strange": "doctorstrange1.jpg",
+  "Doctor Strange in the Multiverse of Madness": "doctorstrange2.jpg",
+  "Echo": "echo.jpg",
+  "Eternals": "eternals1.jpg",
+  "Eyes of Wakanda": "eyesofwakanda.jpg",
+  "The Fantastic Four: First Steps": "f4.jpg",
+  "The Falcon and the Winter Soldier": "falconandwintersoldier.jpg",
+  "Guardians of the Galaxy": "gotg1.jpg",
+  "Guardians of the Galaxy Vol. 2": "gotg2.jpg",
+  "Guardians of the Galaxy Vol. 3": "gotg4.jpg",
+  "The Guardians of the Galaxy Holiday Special": "gotgchristmas.jpg",
+  "Hawkeye": "hawkeye1.jpg",
+  "The Incredible Hulk": "hulk1.jpg",
+  "Ironheart": "ironheart.jpg",
+  "Iron Man": "ironman1.jpg",
+  "Iron Man 2": "ironman2.jpg",
+  "Iron Man 3": "ironman3.jpg",
+  "Loki Season 1": "loki1.jpg",
+  "Loki Season 2": "loki2.jpg",
+  "Moon Knight": "moonknight1.jpg",
+  "Ms. Marvel": "msmarvel1.jpg",
+  "Secret Invasion": "secretinvasion.jpg",
+  "Shang-Chi and the Legend of the Ten Rings": "shangchi1.jpg",
+  "She-Hulk: Attorney at Law": "shehulk1.jpg",
+  "Spider-Man: Homecoming": "spiderman1.jpg",
+  "Spider-Man: Far From Home": "spiderman2.jpg",
+  "Spider-Man: No Way Home": "spiderman3.jpg",
+  "Spider-Man: Brand New Day": "spiderman4.jpg",
+  "The Marvels": "themarvels1.jpg",
+  "Thor": "thor1.jpg",
+  "Thor: The Dark World": "thor2.jpg",
+  "Thor: Ragnarok": "thor3.jpg",
+  "Thor: Love and Thunder": "thor4.jpg",
+  "Thunderbolts*": "thunderbolts.jpg",
+  "WandaVision": "wandavision.jpg",
+  "Werewolf by Night": "werewolfbynight1.jpg",
+  "Wonder Man Season 1": "wonderman.jpg",
+  "VisionQuest": "visionquest.jpg"
+};
+
+const items = [
+{n:1,phase:1,title:"Iron Man",year:2008,type:"Movie",credits:"1 End Credit Scene",onNas:true},
+{n:2,phase:1,title:"The Incredible Hulk",year:2008,type:"Movie",credits:"NONE",onNas:true},
+{n:3,phase:1,title:"Iron Man 2",year:2010,type:"Movie",credits:"1 End Credit Scene",onNas:true},
+{n:4,phase:1,title:"Thor",year:2011,type:"Movie",credits:"1 End Credit Scene",onNas:true},
+{n:5,phase:1,title:"Captain America: The First Avenger",year:2011,type:"Movie",credits:"1 End Credit Scene",onNas:true},
+{n:6,phase:1,title:"The Avengers",year:2012,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+
+{n:7,phase:2,title:"Iron Man 3",year:2013,type:"Movie",credits:"1 End Credit Scene",onNas:true},
+{n:8,phase:2,title:"Thor: The Dark World",year:2013,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:9,phase:2,title:"Captain America: The Winter Soldier",year:2014,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:10,phase:2,title:"Guardians of the Galaxy",year:2014,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:11,phase:2,title:"Avengers: Age of Ultron",year:2015,type:"Movie",credits:"1 End Credit Scene",onNas:true},
+{n:12,phase:2,title:"Ant-Man",year:2015,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+
+{n:13,phase:3,title:"Captain America: Civil War",year:2016,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:14,phase:3,title:"Doctor Strange",year:2016,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:15,phase:3,title:"Guardians of the Galaxy Vol. 2",year:2017,type:"Movie",credits:"5 End Credit Scenes",onNas:true},
+{n:16,phase:3,title:"Spider-Man: Homecoming",year:2017,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:17,phase:3,title:"Thor: Ragnarok",year:2017,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:18,phase:3,title:"Black Panther",year:2018,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:19,phase:3,title:"Avengers: Infinity War",year:2018,type:"Movie",credits:"1 End Credit Scene",onNas:true},
+{n:20,phase:3,title:"Ant-Man and the Wasp",year:2018,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:21,phase:3,title:"Captain Marvel",year:2019,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:22,phase:3,title:"Avengers: Endgame",year:2019,type:"Movie",credits:"NONE",onNas:true},
+{n:23,phase:3,title:"Spider-Man: Far From Home",year:2019,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+
+{n:24,phase:4,title:"WandaVision",year:2021,type:"Series",credits:"4 End Credit Scenes",episodes:"E07 ×1 · E08 ×1 · E09 ×2",onNas:true},
+{n:25,phase:4,title:"The Falcon and the Winter Soldier",year:2021,type:"Series",credits:"2 End Credit Scenes",episodes:"E05 ×1 · E06 ×1",onNas:true},
+{n:26,phase:4,title:"Loki Season 1",year:2021,type:"Series",credits:"1 End Credit Scene",episodes:"E04 ×1",onNas:true},
+{n:27,phase:4,title:"Black Widow",year:2021,type:"Movie",credits:"1 End Credit Scene",onNas:true},
+{n:28,phase:4,title:"Shang-Chi and the Legend of the Ten Rings",year:2021,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:29,phase:4,title:"Eternals",year:2021,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:30,phase:4,title:"Hawkeye",year:2021,type:"Series",credits:"1 End Credit Scene",episodes:"E06 ×1",onNas:true},
+{n:31,phase:4,title:"Spider-Man: No Way Home",year:2021,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:32,phase:4,title:"Moon Knight",year:2022,type:"Series",credits:"1 End Credit Scene",episodes:"E06 ×1",onNas:true},
+{n:33,phase:4,title:"Doctor Strange in the Multiverse of Madness",year:2022,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:34,phase:4,title:"Ms. Marvel",year:2022,type:"Series",credits:"2 End Credit Scenes",episodes:"E01 ×1 · E06 ×1",onNas:true},
+{n:35,phase:4,title:"Thor: Love and Thunder",year:2022,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:36,phase:4,title:"She-Hulk: Attorney at Law",year:2022,type:"Series",credits:"5 End Credit Scenes",episodes:"E01 · E02 · E03 · E04 · E09",onNas:true},
+{n:37,phase:4,title:"Werewolf by Night",year:2022,type:"Special",credits:"NONE",onNas:true},
+{n:38,phase:4,title:"Black Panther: Wakanda Forever",year:2022,type:"Movie",credits:"1 End Credit Scene",onNas:true},
+{n:39,phase:4,title:"The Guardians of the Galaxy Holiday Special",year:2022,type:"Special",credits:"1 End Credit Scene",onNas:true},
+
+{n:40,phase:5,title:"Ant-Man and the Wasp: Quantumania",year:2023,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:41,phase:5,title:"Guardians of the Galaxy Vol. 3",year:2023,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:42,phase:5,title:"Secret Invasion",year:2023,type:"Series",credits:"NONE",episodes:"No episodes with an end-credit scene",onNas:false},
+{n:43,phase:5,title:"Loki Season 2",year:2023,type:"Series",credits:"1 End Credit Scene",episodes:"E01 ×1",onNas:true},
+{n:44,phase:5,title:"The Marvels",year:2023,type:"Movie",credits:"1 End Credit Scene",onNas:true},
+{n:45,phase:5,title:"Echo",year:2024,type:"Series",credits:"1 End Credit Scene",episodes:"E05 ×1",onNas:false},
+{n:46,phase:5,title:"Deadpool & Wolverine",year:2024,type:"Movie",credits:"1 End Credit Scene",onNas:false},
+{n:47,phase:5,title:"Agatha All Along",year:2024,type:"Series",credits:"NONE",episodes:"No episodes with an end-credit scene",onNas:true},
+{n:48,phase:5,title:"Captain America: Brave New World",year:2025,type:"Movie",credits:"1 End Credit Scene",onNas:false},
+{n:49,phase:5,title:"Daredevil: Born Again Season 1",year:2025,type:"Series",credits:"1 End Credit Scene",episodes:"E09 ×1",onNas:false},
+{n:50,phase:5,title:"Thunderbolts*",year:2025,type:"Movie",credits:"2 End Credit Scenes",onNas:false},
+{n:51,phase:5,title:"Ironheart",year:2025,type:"Series",credits:"1 End Credit Scene",episodes:"E06 ×1",onNas:false},
+
+{n:52,phase:6,title:"The Fantastic Four: First Steps",year:2025,type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+{n:53,phase:6,title:"Eyes of Wakanda",year:2025,type:"Series",credits:"NONE",episodes:"No episodes with an end-credit scene",onNas:false},
+{n:54,phase:6,title:"Wonder Man Season 1",year:2026,type:"Series",credits:"NONE",episodes:"No episodes with an end-credit scene",onNas:false},
+{n:55,phase:6,title:"Daredevil: Born Again Season 2",year:2026,type:"Series",credits:"NONE",episodes:"No episodes with an end-credit scene",onNas:false},
+{n:56,phase:6,title:"Spider-Man: Brand New Day",year:2026,type:"Movie",credits:"1 End Credit Scene",onNas:false},
+
+{n:57,phase:6,title:"VisionQuest",year:2026,type:"Series",credits:"TBA",onNas:false,upcoming:true},
+{n:58,phase:6,title:"Avengers: Doomsday",year:2026,type:"Movie",credits:"TBA",onNas:false,upcoming:true},
+{n:59,phase:6,title:"Ghost Rider",year:"TBA",type:"Movie",credits:"TBA",onNas:false,upcoming:true},
+{n:60,phase:6,title:"Avengers: Secret Wars",year:2027,type:"Movie",credits:"TBA",onNas:false,upcoming:true}
+].map(x => ({
+  ...x,
+  onNas: Object.prototype.hasOwnProperty.call(MCU_SERIES_NAS, x.title)
+    ? MCU_SERIES_NAS[x.title]
+    : x.onNas,
+  jellyfinId: JELLYFIN_IDS[x.title] || ""
+}));
+
+const CHRONOLOGICAL_ORDER = [
+  "Eyes of Wakanda",
+  "Captain America: The First Avenger",
+  "Captain Marvel",
+  "Iron Man",
+  "Iron Man 2",
+  "The Incredible Hulk",
+  "Thor",
+  "The Avengers",
+  "Thor: The Dark World",
+  "Iron Man 3",
+  "Captain America: The Winter Soldier",
+  "Guardians of the Galaxy",
+  "Guardians of the Galaxy Vol. 2",
+  "Avengers: Age of Ultron",
+  "Ant-Man",
+  "Captain America: Civil War",
+  "Black Widow",
+  "Black Panther",
+  "Spider-Man: Homecoming",
+  "Doctor Strange",
+  "Thor: Ragnarok",
+  "Ant-Man and the Wasp",
+  "Avengers: Infinity War",
+  "Avengers: Endgame",
+  "Loki Season 1",
+  "WandaVision",
+  "Shang-Chi and the Legend of the Ten Rings",
+  "The Falcon and the Winter Soldier",
+  "Spider-Man: Far From Home",
+  "Eternals",
+  "Spider-Man: No Way Home",
+  "Doctor Strange in the Multiverse of Madness",
+  "Hawkeye",
+  "Moon Knight",
+  "Black Panther: Wakanda Forever",
+  "Echo",
+  "She-Hulk: Attorney at Law",
+  "Ms. Marvel",
+  "Thor: Love and Thunder",
+  "Ironheart",
+  "Werewolf by Night",
+  "The Guardians of the Galaxy Holiday Special",
+  "Ant-Man and the Wasp: Quantumania",
+  "Guardians of the Galaxy Vol. 3",
+  "Secret Invasion",
+  "The Marvels",
+  "Loki Season 2",
+  "Deadpool & Wolverine",
+  "Agatha All Along",
+  "Daredevil: Born Again Season 1",
+  "Captain America: Brave New World",
+  "Thunderbolts*",
+  "The Fantastic Four: First Steps",
+  "Wonder Man Season 1",
+  "Daredevil: Born Again Season 2",
+  "Spider-Man: Brand New Day",
+  "VisionQuest",
+  "Avengers: Doomsday",
+  "Ghost Rider",
+  "Avengers: Secret Wars"
+];
+const CHRONOLOGICAL_POSITION = new Map(CHRONOLOGICAL_ORDER.map((title,index)=>[title,index+1]));
+const SPECIAL_TIMELINE = new Set(["Loki Season 1","Loki Season 2","Deadpool & Wolverine","The Fantastic Four: First Steps"]);
+
+const archive = document.getElementById("archive");
+const empty = document.getElementById("empty");
+const search = document.getElementById("search");
+const phaseSelect = document.getElementById("phaseSelect");
+const orderSelect = document.getElementById("orderSelect");
+let statusFilter = "all";
+
+function initials(title){
+  const ignored = new Set(["the","and","of","a","an","in","to","season","vol."]);
+  const words = title.replace(/[:*]/g,"").split(/\s+/).filter(w=>!ignored.has(w.toLowerCase()));
+  return (words.slice(0,2).map(w=>w[0]).join("") || "MCU").toUpperCase();
+}
+function esc(s=""){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function posterMarkup(item){
+  const placeholder=`<span>${esc(initials(item.title))}</span>`;
+  const filename=POSTERS[item.title];
+  if(!filename) return placeholder;
+  return `<img src="${esc(filename)}" alt="${esc(item.title)} poster" onerror="this.remove()">${placeholder}`;
+}
+function statusOf(item){ return item.upcoming ? "upcoming" : item.onNas ? "nas" : "missing"; }
+
+function matches(item){
+  const q=search.value.trim().toLowerCase();
+  const phase=phaseSelect.value;
+  const blob=[item.title,item.year,item.type,item.credits,item.episodes||"",`phase ${item.phase}`].join(" ").toLowerCase();
+  const qOk=!q||blob.includes(q);
+  const pOk=phase==="all"||String(item.phase)===phase;
+  const s=statusOf(item);
+  const sOk=statusFilter==="all"||s===statusFilter;
+  return qOk&&pOk&&sOk;
+}
+
+function render(){
+  archive.innerHTML="";
+  let shown=items.filter(matches);
+  const chronological=orderSelect.value==="chronological";
+  const groups=chronological
+    ? [{title:"Chronological Order",items:shown.sort((a,b)=>CHRONOLOGICAL_POSITION.get(a.title)-CHRONOLOGICAL_POSITION.get(b.title))}]
+    : [1,2,3,4,5,6].map(p=>({title:`Phase ${p}`,items:shown.filter(x=>x.phase===p)}));
+  for(const current of groups){
+    const group=current.items;
+    if(!group.length) continue;
+    const section=document.createElement("section");
+    section.className="phase";
+    section.innerHTML=`
+      <div class="phase-head">
+        <div><p class="kicker">Marvel Cinematic Universe</p><h2>${current.title}</h2></div>
+        <p>${group.length} ${group.length===1?"entry":"entries"}</p>
+      </div>
+      <div class="grid">
+        ${group.map(item=>{
+          const st=statusOf(item);
+          const badge=st==="nas"?`<span class="badge on">ON NAS</span>`:st==="upcoming"?`<span class="badge up">UPCOMING</span>`:`<span class="badge off">NOT ON NAS</span>`;
+          const special=chronological&&SPECIAL_TIMELINE.has(item.title)?`<span class="badge special">★ SPECIAL TIMELINE</span>`:"";
+          const position=chronological?CHRONOLOGICAL_POSITION.get(item.title):item.n;
+          return `
+          <article class="card">
+            <div class="poster">${posterMarkup(item)}</div>
+            <div class="card-body">
+              <div class="topline"><span class="entry">${chronological?"ORDER":"ENTRY"} ${String(position).padStart(2,"0")}</span>${badge}${special}</div>
+              <h3>${esc(item.title)}</h3>
+              <div class="meta">Phase ${item.phase} · ${esc(item.type)} · ${item.year}</div>
+              <div class="credits">${esc(item.credits)}</div>
+              ${item.episodes?`<div class="episodes">${esc(item.episodes)}</div>`:""}
+            </div>
+          </article>`;
+        }).join("")}
+      </div>`;
+    archive.appendChild(section);
+  }
+  empty.style.display=shown.length?"none":"block";
+
+  document.getElementById("totalStat").textContent=items.length;
+  document.getElementById("nasStat").textContent=items.filter(x=>x.onNas).length;
+  document.getElementById("missingStat").textContent=items.filter(x=>!x.onNas&&!x.upcoming).length;
+  document.getElementById("phaseStat").textContent=new Set(shown.map(x=>x.phase)).size;
+}
+
+document.querySelectorAll(".filter").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    statusFilter=btn.dataset.filter;
+    render();
+  });
+});
+search.addEventListener("input",render);
+phaseSelect.addEventListener("change",render);
+orderSelect.addEventListener("change",render);
+render();
+</script>
+</body>
+</html>
