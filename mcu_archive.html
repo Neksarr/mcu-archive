@@ -54,6 +54,9 @@ button,input,select{font:inherit}
 .kicker{margin:0 0 10px;color:var(--blue2);text-transform:uppercase;letter-spacing:.17em;font-size:.78rem;font-weight:800}
 h1{font-size:clamp(2.35rem,6vw,5.3rem);line-height:.95;margin:0;letter-spacing:-.055em}
 .hero p.sub{color:var(--muted);max-width:760px;line-height:1.65;margin:18px 0 0}
+.archive-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;position:relative;z-index:1}
+.archive-nav a{border:1px solid #1b3b5f;background:#081426;color:var(--muted);border-radius:12px;padding:9px 12px;font-size:.8rem;font-weight:800}
+.archive-nav a[aria-current="page"],.archive-nav a:hover{color:#fff;border-color:var(--blue);background:#0d2240}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
 .stat{background:rgba(2,8,18,.55);border:1px solid var(--line);border-radius:16px;padding:16px}
 .stat b{display:block;font-size:1.45rem}
@@ -112,6 +115,19 @@ h1{font-size:clamp(2.35rem,6vw,5.3rem);line-height:.95;margin:0;letter-spacing:-
 .episodes{margin-top:4px;font-size:.79rem;color:#7395b3}
 .empty{display:none;text-align:center;color:var(--muted);padding:60px 20px;border:1px dashed var(--line);border-radius:20px}
 .hidden{display:none!important}
+.back-to-top{
+  position:fixed;right:clamp(18px,3vw,36px);bottom:clamp(18px,3vw,36px);z-index:100;
+  width:52px;height:52px;padding:0;border-radius:50%;border:1px solid rgba(143,168,191,.42);
+  display:grid;place-items:center;cursor:pointer;
+  background:rgba(143,168,191,.22);box-shadow:0 12px 30px rgba(0,0,0,.32);backdrop-filter:blur(12px);
+  opacity:0;transform:translateY(18px);pointer-events:none;
+  transition:opacity .28s ease,transform .28s ease,background .2s ease,border-color .2s ease
+}
+.back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.back-to-top:hover{background:rgba(143,168,191,.34);border-color:var(--blue2)}
+.back-to-top:focus-visible{outline:3px solid rgba(47,129,247,.32);outline-offset:3px}
+.back-to-top img{width:24px;height:24px;filter:brightness(0) saturate(100%) invert(67%) sepia(69%) saturate(1174%) hue-rotate(180deg) brightness(103%) contrast(101%)}
+@media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
 @media(max-width:900px){
   .grid{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
@@ -137,6 +153,11 @@ h1{font-size:clamp(2.35rem,6vw,5.3rem);line-height:.95;margin:0;letter-spacing:-
     <p class="kicker">Neksar Media Archive</p>
     <h1>MCU Archive</h1>
     <p class="sub">A blue-and-black personal MCU library. Search by title, filter by phase or NAS availability, and see end-credit-scene info.</p>
+    <nav class="archive-nav" aria-label="Archive navigation">
+      <a href="mcu_archive.html" aria-current="page">MCU Archive</a>
+      <a href="xmen_archive.html">X-Men Archive</a>
+      <a href="character_guess.html">Character Guess</a>
+    </nav>
     <div class="stats">
       <div class="stat"><b id="totalStat">0</b><span>Total entries</span></div>
       <div class="stat"><b id="nasStat">0</b><span>On NAS / local library</span></div>
@@ -166,6 +187,9 @@ h1{font-size:clamp(2.35rem,6vw,5.3rem);line-height:.95;margin:0;letter-spacing:-
 
   <main id="archive"></main>
   <div id="empty" class="empty">No MCU entries match your filters.</div>
+  <button id="backToTop" class="back-to-top" type="button" aria-label="Back to top">
+    <img src="arrowup.png" alt="" />
+  </button>
 
 </div>
 
@@ -429,6 +453,7 @@ const empty = document.getElementById("empty");
 const search = document.getElementById("search");
 const phaseSelect = document.getElementById("phaseSelect");
 const orderSelect = document.getElementById("orderSelect");
+const backToTop = document.getElementById("backToTop");
 let statusFilter = "all";
 
 function initials(title){
@@ -513,6 +538,17 @@ document.querySelectorAll(".filter").forEach(btn=>{
 search.addEventListener("input",render);
 phaseSelect.addEventListener("change",render);
 orderSelect.addEventListener("change",render);
+let searchStartPosition=search.getBoundingClientRect().top+window.scrollY;
+function updateBackToTop(){
+  backToTop.classList.toggle("visible",window.scrollY>searchStartPosition+search.offsetHeight);
+}
+window.addEventListener("scroll",updateBackToTop,{passive:true});
+window.addEventListener("resize",()=>{
+  searchStartPosition=search.getBoundingClientRect().top+window.scrollY;
+  updateBackToTop();
+});
+backToTop.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+updateBackToTop();
 render();
 </script>
 </body>

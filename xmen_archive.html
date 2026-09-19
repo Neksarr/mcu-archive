@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>X-Men Archive</title>
+<link rel="icon" type="image/png" href="deadpoollogo.png" />
+<style>
+:root{
+  --bg:#030712;
+  --bg2:#07111f;
+  --panel:#081426;
+  --panel2:#0b1b31;
+  --line:#173250;
+  --blue:#2f81f7;
+  --blue2:#67b7ff;
+  --text:#edf6ff;
+  --muted:#8fa8bf;
+  --green:#39d98a;
+  --red:#ff6b7a;
+  --amber:#ffc857;
+  --shadow:0 18px 50px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(47,129,247,.15), transparent 32rem),
+    radial-gradient(circle at 88% 16%, rgba(0,98,255,.08), transparent 25rem),
+    linear-gradient(180deg,var(--bg),#02050a 76%);
+  min-height:100vh;
+}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+.shell{width:min(1180px,92vw);margin:auto;padding:42px 0 80px}
+.hero{
+  border:1px solid var(--line);
+  background:linear-gradient(135deg,rgba(13,31,55,.94),rgba(5,12,24,.94));
+  box-shadow:var(--shadow);
+  border-radius:28px;
+  padding:32px;
+  overflow:hidden;
+  position:relative;
+}
+.hero:after{
+  content:"";
+  position:absolute;right:-80px;top:-120px;width:300px;height:300px;border-radius:50%;
+  border:1px solid rgba(103,183,255,.18);
+  box-shadow:0 0 80px rgba(47,129,247,.15) inset;
+}
+.kicker{margin:0 0 10px;color:var(--blue2);text-transform:uppercase;letter-spacing:.17em;font-size:.78rem;font-weight:800}
+h1{font-size:clamp(2.35rem,6vw,5.3rem);line-height:.95;margin:0;letter-spacing:-.055em}
+.hero p.sub{color:var(--muted);max-width:760px;line-height:1.65;margin:18px 0 0}
+.archive-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;position:relative;z-index:1}
+.archive-nav a{border:1px solid #1b3b5f;background:#081426;color:var(--muted);border-radius:12px;padding:9px 12px;font-size:.8rem;font-weight:800}
+.archive-nav a[aria-current="page"],.archive-nav a:hover{color:#fff;border-color:var(--blue);background:#0d2240}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.stat{background:rgba(2,8,18,.55);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{display:block;font-size:1.45rem}
+.stat span{color:var(--muted);font-size:.82rem}
+.toolbar{
+  position:sticky;top:0;z-index:20;
+  margin:20px 0 28px;padding:14px;
+  border:1px solid var(--line);border-radius:18px;
+  background:rgba(3,7,18,.86);backdrop-filter:blur(16px);
+  display:grid;grid-template-columns:1.5fr .9fr auto;gap:10px;box-shadow:0 8px 25px rgba(0,0,0,.25)
+}
+.search,.phase-select{
+  width:100%;border:1px solid #1b3b5f;background:#07111f;color:var(--text);border-radius:12px;padding:12px 14px;outline:none
+}
+.search:focus,.phase-select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,129,247,.12)}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap}
+.filter{
+  border:1px solid #1b3b5f;background:#081426;color:var(--muted);border-radius:12px;padding:10px 13px;cursor:pointer
+}
+.filter.active,.filter:hover{color:#fff;border-color:var(--blue);background:#0d2240}
+.phase{margin:34px 0}
+.phase-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:14px}
+.phase-head h2{font-size:1.6rem;margin:0;letter-spacing:-.03em}
+.phase-head p{margin:0;color:var(--muted);font-size:.9rem}
+.grid{display:flex;flex-direction:column;gap:14px}
+.card{
+  width:100%;min-height:212px;position:relative;overflow:hidden;
+  display:grid;grid-template-columns:108px 1fr;
+  border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,var(--panel),#06101e);
+  box-shadow:0 12px 30px rgba(0,0,0,.18);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease
+}
+.card:hover{transform:translateY(-2px);border-color:#285d91;box-shadow:0 18px 38px rgba(0,0,0,.28)}
+.poster{
+  min-height:100%;position:relative;display:flex;align-items:flex-end;padding:12px;overflow:hidden;
+  background:
+    linear-gradient(180deg,transparent 15%,rgba(2,7,14,.92)),
+    radial-gradient(circle at 35% 20%,rgba(82,170,255,.65),transparent 34%),
+    linear-gradient(145deg,#102c4f,#051120 66%);
+  border-right:1px solid var(--line)
+}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster span{position:relative;z-index:1;font-size:2.2rem;font-weight:900;letter-spacing:-.08em;color:rgba(255,255,255,.92)}
+.poster img + span{display:none}
+.card-body{padding:17px 18px 16px;display:flex;flex-direction:column}
+.topline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.entry{font-size:.72rem;font-weight:800;letter-spacing:.13em;color:var(--blue2)}
+.badge{font-size:.68rem;font-weight:800;padding:5px 8px;border-radius:999px;border:1px solid}
+.badge.on{color:#a7ffd2;border-color:rgba(57,217,138,.35);background:rgba(57,217,138,.08)}
+.badge.off{color:#ffbdc5;border-color:rgba(255,107,122,.35);background:rgba(255,107,122,.08)}
+.badge.up{color:#ffe099;border-color:rgba(255,200,87,.4);background:rgba(255,200,87,.08)}
+.badge.special{color:#d8c4ff;border-color:rgba(172,126,255,.4);background:rgba(172,126,255,.1)}
+.card h3{font-size:1.18rem;margin:9px 0 5px;line-height:1.18}
+.meta,.credits{color:var(--muted);font-size:.86rem;line-height:1.5}
+.credits{margin-top:7px;color:#b9cfe3}
+.episodes{margin-top:4px;font-size:.79rem;color:#7395b3}
+.empty{display:none;text-align:center;color:var(--muted);padding:60px 20px;border:1px dashed var(--line);border-radius:20px}
+.hidden{display:none!important}
+.back-to-top{
+  position:fixed;right:clamp(18px,3vw,36px);bottom:clamp(18px,3vw,36px);z-index:100;
+  width:52px;height:52px;padding:0;border-radius:50%;border:1px solid rgba(143,168,191,.42);
+  display:grid;place-items:center;cursor:pointer;
+  background:rgba(143,168,191,.22);box-shadow:0 12px 30px rgba(0,0,0,.32);backdrop-filter:blur(12px);
+  opacity:0;transform:translateY(18px);pointer-events:none;
+  transition:opacity .28s ease,transform .28s ease,background .2s ease,border-color .2s ease
+}
+.back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+.back-to-top:hover{background:rgba(143,168,191,.34);border-color:var(--blue2)}
+.back-to-top:focus-visible{outline:3px solid rgba(47,129,247,.32);outline-offset:3px}
+.back-to-top img{width:24px;height:24px;filter:brightness(0) saturate(100%) invert(67%) sepia(69%) saturate(1174%) hue-rotate(180deg) brightness(103%) contrast(101%)}
+@media(prefers-reduced-motion:reduce){.back-to-top{transition:none}}
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .toolbar{grid-template-columns:1fr 1fr}
+  .filter-row{grid-column:1/-1}
+}
+@media(max-width:560px){
+  .shell{width:min(94vw,1180px);padding-top:18px}
+  .hero{padding:24px 18px;border-radius:22px}
+  .stats{grid-template-columns:1fr 1fr}
+  .toolbar{position:static;grid-template-columns:1fr}
+  .filter-row{grid-column:auto}
+  .card{grid-template-columns:76px 1fr;min-height:190px}
+  .poster{padding:8px}
+  .poster span{font-size:1.5rem}
+  .card-body{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="hero">
+    <p class="kicker">Neksar Media Archive</p>
+    <h1>X-Men Archive</h1>
+    <p class="sub">A blue-and-black personal X-Men movie library. Search by title, browse release or chronological order, track local availability, and see end-credit-scene info.</p>
+    <nav class="archive-nav" aria-label="Archive navigation">
+      <a href="mcu_archive.html">MCU Archive</a>
+      <a href="xmen_archive.html" aria-current="page">X-Men Archive</a>
+      <a href="character_guess.html">Character Guess</a>
+    </nav>
+    <div class="stats">
+      <div class="stat"><b id="totalStat">0</b><span>Total entries</span></div>
+      <div class="stat"><b id="nasStat">0</b><span>On NAS / local library</span></div>
+      <div class="stat"><b id="missingStat">0</b><span>Missing</span></div>
+      <div class="stat"><b id="franchiseStat">0</b><span>Franchises shown</span></div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <input id="search" class="search" placeholder="Search title, year, release date..." />
+    <select id="orderSelect" class="phase-select" aria-label="List order">
+      <option value="release">Release Date Order</option>
+      <option value="chronological">Chronological Order</option>
+    </select>
+    <div class="filter-row">
+      <button class="filter active" data-filter="all">All</button>
+      <button class="filter" data-filter="nas">On NAS</button>
+      <button class="filter" data-filter="missing">Missing</button>
+      <button class="filter" data-filter="upcoming">Upcoming</button>
+    </div>
+  </div>
+
+  <main id="archive"></main>
+  <div id="empty" class="empty">No X-Men entries match your filters.</div>
+  <button id="backToTop" class="back-to-top" type="button" aria-label="Back to top">
+    <img src="arrowup.png" alt="" />
+  </button>
+
+</div>
+
+<script>
+const JELLYFIN_BASE_URL = "http://localhost:8096";
+
+// Only reuse IDs already present in the MCU archive. Add future IDs here when known.
+const JELLYFIN_IDS = {
+  "Doctor Strange in the Multiverse of Madness": "dbd3b7655adfc02d150fd5ca16340372"
+};
+
+// Local files are optional. Missing or broken files use the existing initials fallback.
+const POSTERS = {
+  "X-Men": "xmen.jpg",
+  "X2": "x2.png",
+  "X-Men: The Last Stand": "xmenlaststand.png",
+  "X-Men Origins: Wolverine": "xmen_origins_wolverine.png",
+  "X-Men: First Class": "xmenfirstclass.png",
+  "The Wolverine": "thewolverine.png",
+  "X-Men: Days of Future Past": "xmendaysoffuturepast.png",
+  "Deadpool": "deadpool.png",
+  "X-Men: Apocalypse": "xmenapocalypse.png",
+  "Logan": "logan.png",
+  "Deadpool 2": "deadpool2.png",
+  "Dark Phoenix": "xmendarkphoenix.png",
+  "The New Mutants": "thenewmutants.png",
+  "Doctor Strange in the Multiverse of Madness": "doctorstrange2.jpg",
+  "Deadpool & Wolverine": "deadpool3.jpg"
+};
+
+const items = [
+  {n:1,title:"X-Men",releaseDate:"July 14, 2000",year:2000,franchise:"X-Men",type:"Movie",credits:"NONE",onNas:true},
+  {n:2,title:"X2",releaseDate:"May 2, 2003",year:2003,franchise:"X-Men",type:"Movie",credits:"NONE",onNas:true},
+  {n:3,title:"X-Men: The Last Stand",releaseDate:"May 26, 2006",year:2006,franchise:"X-Men",type:"Movie",credits:"1 End Credit Scene",onNas:true},
+  {n:4,title:"X-Men Origins: Wolverine",releaseDate:"May 1, 2009",year:2009,franchise:"Wolverine",type:"Movie",credits:"2 Credit Scenes - post-credit ending varies by version",onNas:true},
+  {n:5,title:"X-Men: First Class",releaseDate:"June 3, 2011",year:2011,franchise:"X-Men",type:"Movie",credits:"NONE",onNas:true},
+  {n:6,title:"The Wolverine",releaseDate:"July 26, 2013",year:2013,franchise:"Wolverine",type:"Movie",credits:"1 End Credit Scene",onNas:true},
+  {n:7,title:"X-Men: Days of Future Past",releaseDate:"May 23, 2014",year:2014,franchise:"X-Men",type:"Movie",credits:"1 End Credit Scene",onNas:true},
+  {n:8,title:"Deadpool",releaseDate:"February 12, 2016",year:2016,franchise:"Deadpool",type:"Movie",credits:"1 End Credit Scene",onNas:true},
+  {n:9,title:"X-Men: Apocalypse",releaseDate:"May 27, 2016",year:2016,franchise:"X-Men",type:"Movie",credits:"1 End Credit Scene",onNas:true},
+  {n:10,title:"Logan",releaseDate:"March 3, 2017",year:2017,franchise:"Wolverine",type:"Movie",credits:"NONE",onNas:true},
+  {n:11,title:"Deadpool 2",releaseDate:"May 18, 2018",year:2018,franchise:"Deadpool",type:"Movie",credits:"2 Credit Sequences",onNas:true},
+  {n:12,title:"Dark Phoenix",releaseDate:"June 7, 2019",year:2019,franchise:"X-Men",type:"Movie",credits:"NONE",onNas:true},
+  {n:13,title:"The New Mutants",releaseDate:"August 28, 2020",year:2020,franchise:"Other / MCU Crossover",type:"Movie",credits:"NONE",onNas:true},
+  {n:14,title:"Doctor Strange in the Multiverse of Madness",releaseDate:"May 6, 2022",year:2022,franchise:"Other / MCU Crossover",type:"Movie",credits:"2 End Credit Scenes",onNas:true},
+  {n:15,title:"Deadpool & Wolverine",releaseDate:"July 26, 2024",year:2024,franchise:"Deadpool",type:"Movie",credits:"1 End Credit Scene",onNas:false}
+].map(item => ({...item,jellyfinId:JELLYFIN_IDS[item.title] || ""}));
+
+const CHRONOLOGICAL_ORDER = [
+  "X-Men: First Class",
+  "X-Men: Days of Future Past",
+  "X-Men Origins: Wolverine",
+  "X-Men: Apocalypse",
+  "Dark Phoenix",
+  "X-Men",
+  "X2",
+  "X-Men: The Last Stand",
+  "The Wolverine",
+  "Deadpool",
+  "Deadpool 2",
+  "The New Mutants",
+  "Logan",
+  "Doctor Strange in the Multiverse of Madness",
+  "Deadpool & Wolverine"
+];
+const CHRONOLOGICAL_POSITION = new Map(CHRONOLOGICAL_ORDER.map((title,index)=>[title,index+1]));
+
+const archive = document.getElementById("archive");
+const empty = document.getElementById("empty");
+const search = document.getElementById("search");
+const orderSelect = document.getElementById("orderSelect");
+const backToTop = document.getElementById("backToTop");
+let statusFilter = "all";
+
+function initials(title){
+  const ignored = new Set(["the","and","of","a","an","in","to"]);
+  const words = title.replace(/[:*]/g,"").split(/\s+/).filter(word=>!ignored.has(word.toLowerCase()));
+  return (words.slice(0,2).map(word=>word[0]).join("") || "XM").toUpperCase();
+}
+function esc(value=""){
+  return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
+}
+function posterMarkup(item){
+  const placeholder=`<span>${esc(initials(item.title))}</span>`;
+  const filename=POSTERS[item.title];
+  if(!filename) return placeholder;
+  return `<img src="${esc(filename)}" alt="${esc(item.title)} poster" onerror="this.remove()">${placeholder}`;
+}
+function statusOf(item){
+  return item.upcoming ? "upcoming" : item.onNas ? "nas" : "missing";
+}
+function matches(item){
+  const query=search.value.trim().toLowerCase();
+  const searchable=[item.title,item.year,item.releaseDate,item.franchise,item.type,item.credits].join(" ").toLowerCase();
+  const queryMatches=!query||searchable.includes(query);
+  const status=statusOf(item);
+  const statusMatches=statusFilter==="all"||status===statusFilter;
+  return queryMatches&&statusMatches;
+}
+
+function render(){
+  archive.innerHTML="";
+  const shown=items.filter(matches);
+  const chronological=orderSelect.value==="chronological";
+  const sorted=chronological
+    ? [...shown].sort((a,b)=>CHRONOLOGICAL_POSITION.get(a.title)-CHRONOLOGICAL_POSITION.get(b.title))
+    : [...shown].sort((a,b)=>a.n-b.n);
+
+  if(sorted.length){
+    const heading="X-Men Movies";
+    const activeOrder=chronological ? "Chronological Order" : "Release Date Order";
+    const section=document.createElement("section");
+    section.className="phase";
+    section.innerHTML=`
+      <div class="phase-head">
+        <div><p class="kicker">${activeOrder}</p><h2>${esc(heading)}</h2></div>
+        <p>${sorted.length} ${sorted.length===1?"entry":"entries"}</p>
+      </div>
+      <div class="grid">
+        ${sorted.map(item=>{
+          const status=statusOf(item);
+          const badge=status==="nas"?`<span class="badge on">ON NAS</span>`:status==="upcoming"?`<span class="badge up">UPCOMING</span>`:`<span class="badge off">NOT ON NAS</span>`;
+          const position=chronological?CHRONOLOGICAL_POSITION.get(item.title):item.n;
+          return `
+          <article class="card">
+            <div class="poster">${posterMarkup(item)}</div>
+            <div class="card-body">
+              <div class="topline"><span class="entry">${chronological?"ORDER":"ENTRY"} ${String(position).padStart(2,"0")}</span>${badge}</div>
+              <h3>${esc(item.title)}</h3>
+              <div class="meta">${esc(item.franchise)} &middot; ${esc(item.type)} &middot; ${esc(item.releaseDate)}</div>
+              <div class="credits">${esc(item.credits)}</div>
+            </div>
+          </article>`;
+        }).join("")}
+      </div>`;
+    archive.appendChild(section);
+  }
+
+  empty.style.display=shown.length?"none":"block";
+  document.getElementById("totalStat").textContent=items.length;
+  document.getElementById("nasStat").textContent=items.filter(item=>item.onNas).length;
+  document.getElementById("missingStat").textContent=items.filter(item=>!item.onNas&&!item.upcoming).length;
+  document.getElementById("franchiseStat").textContent=new Set(shown.map(item=>item.franchise)).size;
+}
+
+document.querySelectorAll(".filter").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".filter").forEach(item=>item.classList.remove("active"));
+    button.classList.add("active");
+    statusFilter=button.dataset.filter;
+    render();
+  });
+});
+search.addEventListener("input",render);
+orderSelect.addEventListener("change",render);
+let searchStartPosition=search.getBoundingClientRect().top+window.scrollY;
+function updateBackToTop(){
+  backToTop.classList.toggle("visible",window.scrollY>searchStartPosition+search.offsetHeight);
+}
+window.addEventListener("scroll",updateBackToTop,{passive:true});
+window.addEventListener("resize",()=>{
+  searchStartPosition=search.getBoundingClientRect().top+window.scrollY;
+  updateBackToTop();
+});
+backToTop.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+updateBackToTop();
+render();
+
+</script>
+</body>
+</html>

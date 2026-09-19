@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Marvel Character Guessing Game</title>
+<link rel="icon" type="image/png" href="spiderlogo.png" />
+<style>
+:root{
+  --bg:#030712;
+  --bg2:#07111f;
+  --panel:#081426;
+  --panel2:#0b1b31;
+  --line:#173250;
+  --blue:#2f81f7;
+  --blue2:#67b7ff;
+  --text:#edf6ff;
+  --muted:#8fa8bf;
+  --green:#4ade80;
+  --orange:#fb923c;
+  --red:#f87171;
+  --shadow:0 18px 50px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(circle at 18% 0%,rgba(47,129,247,.15),transparent 32rem),
+    radial-gradient(circle at 88% 16%,rgba(0,98,255,.08),transparent 25rem),
+    linear-gradient(180deg,var(--bg),#02050a 76%);
+}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+button{color:inherit}
+.shell{width:min(1180px,92vw);margin:auto;padding:42px 0 80px}
+.hero{
+  position:relative;overflow:hidden;padding:32px;border:1px solid var(--line);border-radius:28px;
+  background:linear-gradient(135deg,rgba(13,31,55,.94),rgba(5,12,24,.94));box-shadow:var(--shadow)
+}
+.hero:after{
+  content:"";position:absolute;right:-80px;top:-120px;width:300px;height:300px;border-radius:50%;
+  border:1px solid rgba(103,183,255,.18);box-shadow:0 0 80px rgba(47,129,247,.15) inset
+}
+.kicker{margin:0 0 10px;color:var(--blue2);text-transform:uppercase;letter-spacing:.17em;font-size:.78rem;font-weight:800}
+h1{font-size:clamp(2.35rem,6vw,5.3rem);line-height:.95;margin:0;letter-spacing:-.055em;max-width:900px}
+.hero .sub{color:var(--muted);max-width:760px;line-height:1.65;margin:18px 0 0}
+.archive-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;position:relative;z-index:1}
+.archive-nav a{border:1px solid #1b3b5f;background:#081426;color:var(--muted);border-radius:12px;padding:9px 12px;font-size:.8rem;font-weight:800}
+.archive-nav a[aria-current="page"],.archive-nav a:hover{color:#fff;border-color:var(--blue);background:#0d2240}
+.game-card{
+  width:min(650px,100%);margin:24px auto 0;padding:24px;
+  border:1px solid var(--line);border-radius:24px;
+  background:linear-gradient(145deg,var(--panel),#06101e);box-shadow:var(--shadow)
+}
+.game-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.score{font-size:clamp(1.3rem,4vw,1.75rem);font-weight:900;letter-spacing:-.03em}
+.position{margin-top:4px;color:var(--muted);font-size:.9rem}
+.small-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.small-button,.result-actions a,.result-actions button{
+  border:1px solid #1b3b5f;background:#081426;color:var(--muted);border-radius:11px;
+  padding:8px 11px;cursor:pointer;font-weight:800;font-size:.78rem;transition:.2s ease
+}
+.small-button:hover,.result-actions a:hover,.result-actions button:hover{color:#fff;border-color:var(--blue);background:#0d2240}
+.progress-track{height:8px;margin:16px 0 22px;overflow:hidden;border:1px solid var(--line);border-radius:999px;background:#030a14}
+.progress-fill{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--blue),var(--blue2));box-shadow:0 0 14px rgba(47,129,247,.4);transition:width .28s ease}
+.quiz-stage{text-align:center}
+.difficulty{
+  display:inline-block;margin-bottom:12px;padding:6px 12px;border:1px solid;border-radius:999px;
+  font-size:.72rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase
+}
+.difficulty.easy{color:var(--green);border-color:rgba(74,222,128,.42);background:rgba(74,222,128,.08);text-shadow:0 0 12px rgba(74,222,128,.3)}
+.difficulty.medium{color:var(--orange);border-color:rgba(251,146,60,.42);background:rgba(251,146,60,.08);text-shadow:0 0 12px rgba(251,146,60,.3)}
+.difficulty.hard{color:var(--red);border-color:rgba(248,113,113,.42);background:rgba(248,113,113,.08);text-shadow:0 0 12px rgba(248,113,113,.3)}
+.image-frame{
+  position:relative;width:min(400px,100%);aspect-ratio:1/1;margin:0 auto;overflow:hidden;
+  display:grid;place-items:center;border:1px solid var(--line);border-radius:22px;
+  background:radial-gradient(circle at 35% 20%,rgba(82,170,255,.28),transparent 34%),linear-gradient(145deg,#102c4f,#051120 66%);
+  box-shadow:0 16px 38px rgba(0,0,0,.28)
+}
+.character-image{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;object-position:center 20%;image-rendering:auto}
+.image-fallback{padding:24px;color:var(--muted);font-size:1rem;font-weight:800;letter-spacing:.04em}
+.answer-row{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center;width:min(560px,100%);margin:16px auto 0}
+.answer-input{
+  width:100%;min-width:0;border:1px solid #1b3b5f;background:#07111f;color:var(--text);
+  border-radius:14px;padding:14px 16px;text-align:center;outline:none;font-size:1rem
+}
+.answer-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,129,247,.12)}
+.answer-input.correct{border-color:rgba(74,222,128,.72);box-shadow:0 0 0 3px rgba(74,222,128,.12)}
+.nav-arrow{
+  width:56px;height:50px;border:1px solid #1b3b5f;border-radius:14px;background:#081426;
+  color:var(--blue2);cursor:pointer;font-size:1.65rem;font-weight:800;line-height:1;
+  box-shadow:0 8px 20px rgba(0,0,0,.2);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease
+}
+.nav-arrow:hover{transform:scale(1.12);border-color:var(--blue);background:#0d2240;box-shadow:0 10px 26px rgba(47,129,247,.2)}
+.nav-arrow:focus-visible,.small-button:focus-visible,.result-actions a:focus-visible,.result-actions button:focus-visible{outline:3px solid rgba(47,129,247,.3);outline-offset:2px}
+.feedback{height:25px;margin:10px 0 0;color:var(--muted);font-size:.9rem;font-weight:800}
+.feedback.correct{color:var(--green);text-shadow:0 0 12px rgba(74,222,128,.25)}
+.result-screen{display:none;text-align:center}
+.result-screen.visible{display:block}
+.result-screen h2{font-size:clamp(2rem,6vw,3.5rem);margin:8px 0;letter-spacing:-.04em}
+.final-score{color:var(--blue2);font-size:1.7rem;font-weight:900}
+.result-copy{color:var(--muted);line-height:1.6}
+.result-lists{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;text-align:left}
+.result-list{border:1px solid var(--line);border-radius:16px;background:rgba(2,8,18,.48);padding:16px}
+.result-list h3{margin:0 0 10px;font-size:1rem}
+.result-list p{max-height:230px;overflow:auto;margin:0;color:var(--muted);font-size:.84rem;line-height:1.65}
+.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.result-actions button,.result-actions a{color:#fff;padding:11px 15px}
+.hidden{display:none!important}
+@media(max-width:560px){
+  .shell{width:min(94vw,1180px);padding-top:18px}
+  .hero{padding:24px 18px;border-radius:22px}
+  .game-card{padding:16px 12px;border-radius:20px}
+  .game-top{align-items:flex-start}
+  .small-actions{max-width:130px}
+  .answer-row{grid-template-columns:48px minmax(0,1fr) 48px;gap:7px}
+  .nav-arrow{width:48px;height:48px}
+  .answer-input{padding:13px 8px;font-size:.94rem}
+  .result-lists{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="hero">
+    <p class="kicker">Neksar Media Archive</p>
+    <h1>Marvel Character Guessing Game</h1>
+    <p class="sub">Guess 100 live-action Marvel characters from the MCU and X-Men universe.</p>
+    <nav class="archive-nav" aria-label="Site navigation">
+      <a href="mcu_archive.html">MCU Archive</a>
+      <a href="xmen_archive.html">X-Men Archive</a>
+      <a href="character_guess.html" aria-current="page">Character Guess</a>
+    </nav>
+  </section>
+
+  <main class="game-card">
+    <section id="quizView">
+      <div class="game-top">
+        <div>
+          <div id="scoreText" class="score">0 / 100 Correct</div>
+          <div id="positionText" class="position">Character 1 of 100</div>
+        </div>
+        <div class="small-actions">
+          <button id="restartButton" class="small-button" type="button">Restart</button>
+          <button id="giveUpButton" class="small-button" type="button">Give Up</button>
+        </div>
+      </div>
+      <div class="progress-track" aria-label="Quiz progress">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="quiz-stage">
+        <div id="difficultyBadge" class="difficulty easy">EASY</div>
+        <div id="imageFrame" class="image-frame">
+          <img id="characterImage" class="character-image" alt="" />
+          <div id="imageFallback" class="image-fallback">Image Coming Soon</div>
+        </div>
+        <div class="answer-row">
+          <button id="previousButton" class="nav-arrow" type="button" aria-label="Previous character">&lt;</button>
+          <input id="answerInput" class="answer-input" type="text" placeholder="Type character name..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Character answer" autofocus />
+          <button id="nextButton" class="nav-arrow" type="button" aria-label="Next character">&gt;</button>
+        </div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="result-screen" aria-live="polite">
+      <p class="kicker">Final Result</p>
+      <h2 id="resultTitle">Quiz Complete!</h2>
+      <div id="finalScore" class="final-score">100 / 100</div>
+      <p id="resultCopy" class="result-copy"></p>
+      <div id="resultLists" class="result-lists">
+        <div class="result-list"><h3>Correctly Guessed</h3><p id="correctList"></p></div>
+        <div class="result-list"><h3>Not Guessed</h3><p id="missedList"></p></div>
+      </div>
+      <div class="result-actions">
+        <button id="playAgainButton" type="button">Play Again</button>
+        <a href="mcu_archive.html">MCU Archive</a>
+        <a href="xmen_archive.html">X-Men Archive</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const CHARACTERS = [
+  {id:1,name:"Iron Man",difficulty:"easy",universe:"MCU",image:"characters/ironman.jpg",answers:["Iron Man","Tony Stark"]},
+  {id:2,name:"Captain America (Steve Rogers)",difficulty:"easy",universe:"MCU",image:"characters/captainamerica.jpg",answers:["Captain America","Steve Rogers"]},
+  {id:3,name:"Thor",difficulty:"easy",universe:"MCU",image:"characters/thor.jpg",answers:["Thor","Thor Odinson"]},
+  {id:4,name:"Hulk",difficulty:"easy",universe:"MCU",image:"characters/hulk.jpg",answers:["Hulk","Bruce Banner"]},
+  {id:5,name:"Black Widow",difficulty:"easy",universe:"MCU",image:"characters/blackwidow.jpg",answers:["Black Widow","Natasha Romanoff","Natalie Rushman"]},
+  {id:6,name:"Hawkeye",difficulty:"easy",universe:"MCU",image:"characters/hawkeye.jpg",answers:["Hawkeye","Clint Barton"]},
+  {id:7,name:"Spider-Man",difficulty:"easy",universe:"MCU",image:"characters/spiderman.jpg",answers:["Spider-Man","Spiderman","Peter Parker"]},
+  {id:8,name:"Doctor Strange",difficulty:"easy",universe:"MCU",image:"characters/doctorstrange.jpg",answers:["Doctor Strange","Stephen Strange"]},
+  {id:9,name:"Scarlet Witch",difficulty:"easy",universe:"MCU",image:"characters/scarletwitch.jpg",answers:["Scarlet Witch","Wanda Maximoff"]},
+  {id:10,name:"Loki",difficulty:"easy",universe:"MCU",image:"characters/loki.jpg",answers:["Loki","Loki Laufeyson"]},
+  {id:11,name:"Black Panther",difficulty:"easy",universe:"MCU",image:"characters/blackpanther.jpg",answers:["Black Panther","T'Challa","T Challa","Tchalla"]},
+  {id:12,name:"Star-Lord",difficulty:"easy",universe:"MCU",image:"characters/starlord.jpg",answers:["Star-Lord","Starlord","Peter Quill"]},
+  {id:13,name:"Rocket Raccoon",difficulty:"easy",universe:"MCU",image:"characters/rocket.jpg",answers:["Rocket Raccoon","Rocket"]},
+  {id:14,name:"Groot",difficulty:"easy",universe:"MCU",image:"characters/groot.jpg",answers:["Groot"]},
+  {id:15,name:"Thanos",difficulty:"easy",universe:"MCU",image:"characters/thanos.jpg",answers:["Thanos"]},
+  {id:16,name:"Nick Fury",difficulty:"easy",universe:"MCU",image:"characters/nickfury.png",answers:["Nick Fury","Nicholas Fury"]},
+  {id:17,name:"Captain Marvel",difficulty:"easy",universe:"MCU",image:"characters/captainmarvelchar.jpg",answers:["Captain Marvel","Carol Danvers"]},
+  {id:18,name:"Ant-Man",difficulty:"easy",universe:"MCU",image:"characters/antman.jpg",answers:["Ant-Man","Antman","Scott Lang"]},
+  {id:19,name:"Winter Soldier",difficulty:"easy",universe:"MCU",image:"characters/wintersoldier.jpg",answers:["Winter Soldier","Bucky Barnes","James Barnes"]},
+  {id:20,name:"Captain America (Sam Wilson)",difficulty:"easy",universe:"MCU",image:"characters/captainamerica-samwilson.jpg",answers:["Captain America","Sam Wilson","Falcon"]},
+  {id:21,name:"Daredevil",difficulty:"easy",universe:"MCU",image:"characters/daredevil.jpg",answers:["Daredevil","Matt Murdock"]},
+  {id:22,name:"Punisher",difficulty:"easy",universe:"MCU",image:"characters/punisher.jpg",answers:["Punisher","The Punisher","Frank Castle"]},
+  {id:23,name:"Deadpool",difficulty:"easy",universe:"X-Men",image:"characters/deadpool.jpg",answers:["Deadpool","Wade Wilson"]},
+  {id:24,name:"Wolverine",difficulty:"easy",universe:"X-Men",image:"characters/wolverine.jpg",answers:["Wolverine","Logan","James Howlett"]},
+  {id:25,name:"Professor X",difficulty:"easy",universe:"X-Men",image:"characters/professorx.jpg",answers:["Professor X","Charles Xavier"]},
+  {id:26,name:"Magneto",difficulty:"easy",universe:"X-Men",image:"characters/magneto.jpg",answers:["Magneto","Erik Lehnsherr"]},
+  {id:27,name:"Mystique",difficulty:"easy",universe:"X-Men",image:"characters/mystique.jpg",answers:["Mystique","Raven Darkholme"]},
+  {id:28,name:"Cyclops",difficulty:"easy",universe:"X-Men",image:"characters/cyclops.jpg",answers:["Cyclops","Scott Summers"]},
+  {id:29,name:"Jean Grey",difficulty:"easy",universe:"X-Men",image:"characters/jeangrey.jpg",answers:["Jean Grey","Phoenix","Dark Phoenix"]},
+  {id:30,name:"Storm",difficulty:"easy",universe:"X-Men",image:"characters/storm.jpg",answers:["Storm","Ororo Munroe"]},
+  {id:31,name:"Beast",difficulty:"easy",universe:"X-Men",image:"characters/beast.jpg",answers:["Beast","Hank McCoy"]},
+  {id:32,name:"Quicksilver",difficulty:"easy",universe:"X-Men",image:"characters/quicksilver.jpg",answers:["Quicksilver","Peter Maximoff"]},
+  {id:33,name:"Nightcrawler",difficulty:"easy",universe:"X-Men",image:"characters/nightcrawler.jpg",answers:["Nightcrawler","Kurt Wagner"]},
+  {id:34,name:"Gambit",difficulty:"easy",universe:"X-Men",image:"characters/gambit.jpg",answers:["Gambit","Remy LeBeau"]},
+  {id:35,name:"Colossus",difficulty:"easy",universe:"X-Men",image:"characters/colossus.jpg",answers:["Colossus","Piotr Rasputin"]},
+
+  {id:36,name:"Wasp",difficulty:"medium",universe:"MCU",image:"characters/wasp.jpg",answers:["Wasp","The Wasp","Hope van Dyne"]},
+  {id:37,name:"War Machine",difficulty:"medium",universe:"MCU",image:"characters/warmachine.jpg",answers:["War Machine","WarMachine","James Rhodes","James Rupert Rhodes","Colonel James Rhodes","Iron Patriot","Rhodey"]},
+  {id:38,name:"Vision",difficulty:"medium",universe:"MCU",image:"characters/vision.jpg",answers:["Vision","The Vision"]},
+  {id:39,name:"Wong",difficulty:"medium",universe:"MCU",image:"characters/wong.jpg",answers:["Wong"]},
+  {id:40,name:"Shang-Chi",difficulty:"medium",universe:"MCU",image:"characters/shangchi.jpg",answers:["Shang-Chi","Shang Chi"]},
+  {id:41,name:"Moon Knight",difficulty:"medium",universe:"MCU",image:"characters/moonknight.jpg",answers:["Moon Knight","Marc Spector","Steven Grant","Jake Lockley"]},
+  {id:42,name:"Ms. Marvel",difficulty:"medium",universe:"MCU",image:"characters/msmarvel.jpg",answers:["Ms. Marvel","Ms Marvel","Kamala Khan"]},
+  {id:43,name:"She-Hulk",difficulty:"medium",universe:"MCU",image:"characters/shehulk.jpg",answers:["She-Hulk","She Hulk","Jennifer Walters"]},
+  {id:44,name:"Yelena Belova",difficulty:"medium",universe:"MCU",image:"characters/yelenanelova.jpg",answers:["Yelena Belova","Black Widow"]},
+  {id:45,name:"Kate Bishop",difficulty:"medium",universe:"MCU",image:"characters/katebishop.jpg",answers:["Kate Bishop","Hawkeye"]},
+  {id:46,name:"Kingpin",difficulty:"medium",universe:"MCU",image:"characters/kingpin.jpg",answers:["Kingpin","Wilson Fisk"]},
+  {id:47,name:"Agatha Harkness",difficulty:"medium",universe:"MCU",image:"characters/agatha.jpg",answers:["Agatha Harkness"]},
+  {id:48,name:"Mantis",difficulty:"medium",universe:"MCU",image:"characters/mantis.jpg",answers:["Mantis"]},
+  {id:49,name:"Drax",difficulty:"medium",universe:"MCU",image:"characters/drax.jpg",answers:["Drax","Drax the Destroyer"]},
+  {id:50,name:"Gamora",difficulty:"medium",universe:"MCU",image:"characters/gamora.jpg",answers:["Gamora"]},
+  {id:51,name:"Nebula",difficulty:"medium",universe:"MCU",image:"characters/nebula.jpg",answers:["Nebula"]},
+  {id:52,name:"Valkyrie",difficulty:"medium",universe:"MCU",image:"characters/valkyrie.jpg",answers:["Valkyrie","Brunnhilde"]},
+  {id:53,name:"Okoye",difficulty:"medium",universe:"MCU",image:"characters/okoye.jpg",answers:["Okoye"]},
+  {id:54,name:"M'Baku",difficulty:"medium",universe:"MCU",image:"characters/mbaku.jpg",answers:["M'Baku","M Baku","Mbaku"]},
+  {id:55,name:"Red Guardian",difficulty:"medium",universe:"MCU",image:"characters/redguardian.jpg",answers:["Red Guardian","Alexei Shostakov"]},
+  {id:56,name:"U.S. Agent",difficulty:"medium",universe:"MCU",image:"characters/usagent.jpg",answers:["U.S. Agent","US Agent","John Walker"]},
+  {id:57,name:"Ghost",difficulty:"medium",universe:"MCU",image:"characters/ghost.jpg",answers:["Ghost","Ava Starr"]},
+  {id:58,name:"Sentry",difficulty:"medium",universe:"MCU",image:"characters/sentry.jpg",answers:["Sentry","Bob Reynolds"]},
+  {id:59,name:"Namor",difficulty:"medium",universe:"MCU",image:"characters/namor.jpg",answers:["Namor","Namor the Sub-Mariner"]},
+  {id:60,name:"Mister Fantastic",difficulty:"medium",universe:"MCU",image:"characters/mrfantastic.jpg",answers:["Mister Fantastic","Mr Fantastic","Reed Richards"]},
+  {id:61,name:"Invisible Woman",difficulty:"medium",universe:"MCU",image:"characters/invisiblewoman.jpg",answers:["Invisible Woman","Sue Storm","Susan Storm"]},
+  {id:62,name:"Human Torch",difficulty:"medium",universe:"MCU",image:"characters/human torch.jpg",answers:["Human Torch","Johnny Storm"]},
+  {id:63,name:"The Thing",difficulty:"medium",universe:"MCU",image:"characters/thing.jpg",answers:["The Thing","Thing","Ben Grimm"]},
+  {id:64,name:"Rogue",difficulty:"medium",universe:"X-Men",image:"characters/rogue.jpg",answers:["Rogue"]},
+  {id:65,name:"Iceman",difficulty:"medium",universe:"X-Men",image:"characters/iceman.jpg",answers:["Iceman","Ice Man","Bobby Drake"]},
+  {id:66,name:"Kitty Pryde",difficulty:"medium",universe:"X-Men",image:"characters/kittypryde.jpg",answers:["Kitty Pryde","Shadowcat","Shadow Cat"]},
+  {id:67,name:"Sabretooth",difficulty:"medium",universe:"X-Men",image:"characters/sabretooth.jpg",answers:["Sabretooth","Victor Creed"]},
+  {id:68,name:"X-23",difficulty:"medium",universe:"X-Men",image:"characters/x23.jpg",answers:["X-23","X23","Laura Kinney"]},
+  {id:69,name:"Juggernaut",difficulty:"medium",universe:"X-Men",image:"characters/juggernaut.jpg",answers:["Juggernaut","Cain Marko"]},
+  {id:70,name:"Cable",difficulty:"medium",universe:"X-Men",image:"characters/cable.jpg",answers:["Cable","Nathan Summers"]},
+
+  {id:71,name:"Domino",difficulty:"hard",universe:"X-Men",image:"characters/domino.jpg",answers:["Domino","Neena Thurman"]},
+  {id:72,name:"Negasonic Teenage Warhead",difficulty:"hard",universe:"X-Men",image:"characters/negasonicteenagewarhead.jpg",answers:["Negasonic Teenage Warhead","Negasonic","Ellie Phimister"]},
+  {id:73,name:"Yukio",difficulty:"hard",universe:"X-Men",image:"characters/yukio.jpg",answers:["Yukio"]},
+  {id:74,name:"Pyro",difficulty:"hard",universe:"X-Men",image:"characters/pyro.jpg",answers:["Pyro","John Allerdyce"]},
+  {id:75,name:"Angel",difficulty:"hard",universe:"X-Men",image:"characters/angel.jpg",answers:["Angel","Warren Worthington III","Warren Worthington"]},
+  {id:76,name:"Emma Frost",difficulty:"hard",universe:"X-Men",image:"characters/emmafrost.jpg",answers:["Emma Frost","White Queen"]},
+  {id:77,name:"Havok",difficulty:"hard",universe:"X-Men",image:"characters/havok.jpg",answers:["Havok","Alex Summers"]},
+  {id:78,name:"Banshee",difficulty:"hard",universe:"X-Men",image:"characters/banshee.jpg",answers:["Banshee","Sean Cassidy"]},
+  {id:79,name:"Bishop",difficulty:"hard",universe:"X-Men",image:"characters/bishop.jpg",answers:["Bishop","Lucas Bishop"]},
+  {id:80,name:"Blink",difficulty:"hard",universe:"X-Men",image:"characters/blink.jpg",answers:["Blink","Clarice Ferguson"]},
+  {id:81,name:"Warpath",difficulty:"hard",universe:"X-Men",image:"characters/warpath.jpg",answers:["Warpath","James Proudstar"]},
+  {id:82,name:"Sunspot",difficulty:"hard",universe:"X-Men",image:"characters/sunspot.jpg",answers:["Sunspot","Roberto da Costa"]},
+  {id:83,name:"Magik",difficulty:"hard",universe:"X-Men",image:"characters/magik.jpg",answers:["Magik","Illyana Rasputin"]},
+  {id:84,name:"Wolfsbane",difficulty:"hard",universe:"X-Men",image:"characters/wolfsbane.jpg",answers:["Wolfsbane","Rahne Sinclair"]},
+  {id:85,name:"Darwin",difficulty:"hard",universe:"X-Men",image:"characters/darwin.jpg",answers:["Darwin","Armando Mu\u00f1oz","Armando Munoz"]},
+  {id:86,name:"Azazel",difficulty:"hard",universe:"X-Men",image:"characters/azazel.jpg",answers:["Azazel"]},
+  {id:87,name:"Lady Deathstrike",difficulty:"hard",universe:"X-Men",image:"characters/ladydeathstrike.jpg",answers:["Lady Deathstrike","Yuriko Oyama"]},
+  {id:88,name:"Frigga",difficulty:"hard",universe:"MCU",image:"characters/frigga.jpg",answers:["Frigga"]},
+  {id:89,name:"Odin",difficulty:"hard",universe:"X-Men",image:"characters/odin.jpg",answers:["Odin"]},
+  {id:90,name:"Leech",difficulty:"hard",universe:"X-Men",image:"characters/leech.jpg",answers:["Leech"]},
+  {id:91,name:"Jessica Jones",difficulty:"hard",universe:"MCU",image:"characters/jessicajones.jpg",answers:["Jessica Jones"]},
+  {id:92,name:"Luke Cage",difficulty:"hard",universe:"MCU",image:"characters/lukecage.jpg",answers:["Luke Cage","Power Man"]},
+  {id:93,name:"Iron Fist",difficulty:"hard",universe:"MCU",image:"characters/ironfist.jpg",answers:["Iron Fist","Danny Rand"]},
+  {id:94,name:"Elektra Natchios",difficulty:"hard",universe:"MCU",image:"characters/elektra.jpg",answers:["Elektra Natchios","Elektra"]},
+  {id:95,name:"Echo",difficulty:"hard",universe:"MCU",image:"characters/echo.jpg",answers:["Echo","Maya Lopez"]},
+  {id:96,name:"Taskmaster",difficulty:"hard",universe:"MCU",image:"characters/taskmaster.jpg",answers:["Taskmaster","Antonia Dreykov"]},
+  {id:97,name:"Falcon",difficulty:"hard",universe:"MCU",image:"characters/falcon-joaquintorres.jpg",answers:["Falcon","Joaquin Torres"]},
+  {id:98,name:"Red Hulk",difficulty:"hard",universe:"MCU",image:"characters/redhulk.jpg",answers:["Red Hulk","Thaddeus Ross","Thunderbolt Ross"]},
+  {id:99,name:"The Leader",difficulty:"hard",universe:"MCU",image:"characters/theleader.jpg",answers:["The Leader","Leader","Samuel Sterns"]},
+  {id:100,name:"Silver Surfer",difficulty:"hard",universe:"MCU",image:"characters/silversurfer.jpg",answers:["Silver Surfer","Shalla-Bal","Shalla Bal"]}
+];
+
+const quizView=document.getElementById("quizView");
+const resultScreen=document.getElementById("resultScreen");
+const scoreText=document.getElementById("scoreText");
+const positionText=document.getElementById("positionText");
+const progressFill=document.getElementById("progressFill");
+const difficultyBadge=document.getElementById("difficultyBadge");
+const imageFrame=document.getElementById("imageFrame");
+const characterImage=document.getElementById("characterImage");
+const imageFallback=document.getElementById("imageFallback");
+const answerInput=document.getElementById("answerInput");
+const feedback=document.getElementById("feedback");
+const previousButton=document.getElementById("previousButton");
+const nextButton=document.getElementById("nextButton");
+const restartButton=document.getElementById("restartButton");
+const giveUpButton=document.getElementById("giveUpButton");
+const playAgainButton=document.getElementById("playAgainButton");
+
+let gameOrder=[];
+let currentIndex=0;
+let guessedIds=new Set();
+let advancing=false;
+let gameEnded=false;
+let advanceTimer=null;
+
+function shuffleCharacters(previousOrder=[]){
+  let shuffled;
+  do{
+    shuffled=[...CHARACTERS];
+    for(let index=shuffled.length-1;index>0;index--){
+      const randomIndex=Math.floor(Math.random()*(index+1));
+      [shuffled[index],shuffled[randomIndex]]=[shuffled[randomIndex],shuffled[index]];
+    }
+  }while(previousOrder.length===shuffled.length&&shuffled.every((character,index)=>character.id===previousOrder[index].id));
+  return shuffled;
+}
+
+function normalizeAnswer(value){
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase()
+    .replace(/&/g,"and")
+    .replace(/[^a-z0-9]+/g,"")
+    .trim();
+}
+
+const NORMALIZED_ANSWERS=new Map(CHARACTERS.map(character=>[
+  character.id,
+  new Set([character.name,...character.answers].map(normalizeAnswer))
+]));
+
+function currentCharacter(){return gameOrder[currentIndex]}
+function focusAnswer(){window.setTimeout(()=>answerInput.focus({preventScroll:true}),0)}
+
+function loadCharacterImage(character){
+  imageFrame.style.maxWidth="400px";
+  characterImage.classList.add("hidden");
+  imageFallback.classList.remove("hidden");
+  characterImage.onload=()=>{
+    const shortestSide=Math.min(characterImage.naturalWidth,characterImage.naturalHeight);
+    imageFrame.style.maxWidth=`${Math.min(400,Math.max(320,shortestSide))}px`;
+    characterImage.classList.remove("hidden");
+    imageFallback.classList.add("hidden");
+  };
+  characterImage.onerror=()=>{
+    characterImage.classList.add("hidden");
+    imageFallback.classList.remove("hidden");
+  };
+  characterImage.src=character.image;
+}
+
+function updateProgress(){
+  const score=guessedIds.size;
+  scoreText.textContent=`${score} / 100 Correct`;
+  positionText.textContent=`Character ${currentIndex+1} of 100`;
+  progressFill.style.width=`${score}%`;
+}
+
+function renderCharacter(){
+  const character=currentCharacter();
+  const answered=guessedIds.has(character.id);
+  updateProgress();
+  difficultyBadge.textContent=character.difficulty.toUpperCase();
+  difficultyBadge.className=`difficulty ${character.difficulty}`;
+  loadCharacterImage(character);
+  answerInput.value="";
+  answerInput.classList.remove("correct");
+  answerInput.placeholder=answered?"Already guessed":"Type character name...";
+  feedback.className=answered?"feedback correct":"feedback";
+  feedback.innerHTML=answered?"&#10003; Correct":"";
+  focusAnswer();
+}
+
+function findNextUnanswered(fromIndex){
+  for(let step=1;step<=gameOrder.length;step++){
+    const candidate=(fromIndex+step)%gameOrder.length;
+    if(!guessedIds.has(gameOrder[candidate].id))return candidate;
+  }
+  return fromIndex;
+}
+
+function moveManually(direction){
+  if(gameEnded||advancing)return;
+  currentIndex=(currentIndex+direction+gameOrder.length)%gameOrder.length;
+  renderCharacter();
+}
+
+function acceptCorrectAnswer(){
+  const character=currentCharacter();
+  if(advancing||gameEnded||guessedIds.has(character.id))return;
+  guessedIds.add(character.id);
+  advancing=true;
+  answerInput.classList.add("correct");
+  feedback.className="feedback correct";
+  feedback.textContent="Correct!";
+  updateProgress();
+  clearTimeout(advanceTimer);
+  advanceTimer=window.setTimeout(()=>{
+    if(guessedIds.size===CHARACTERS.length){
+      finishGame(true);
+      return;
+    }
+    currentIndex=findNextUnanswered(currentIndex);
+    advancing=false;
+    renderCharacter();
+  },350);
+}
+
+function checkLiveAnswer(){
+  if(advancing||gameEnded)return;
+  const character=currentCharacter();
+  if(guessedIds.has(character.id))return;
+  const typed=normalizeAnswer(answerInput.value);
+  if(!typed)return;
+  const isCorrect=NORMALIZED_ANSWERS.get(character.id).has(typed);
+  if(isCorrect)acceptCorrectAnswer();
+}
+
+function finishGame(completed){
+  clearTimeout(advanceTimer);
+  advancing=false;
+  gameEnded=true;
+  answerInput.blur();
+  quizView.classList.add("hidden");
+  resultScreen.classList.add("visible");
+  const correct=gameOrder.filter(character=>guessedIds.has(character.id));
+  const missed=gameOrder.filter(character=>!guessedIds.has(character.id));
+  document.getElementById("resultTitle").textContent=completed?"Quiz Complete!":"Quiz Ended";
+  document.getElementById("finalScore").textContent=`${guessedIds.size} / 100`;
+  document.getElementById("resultCopy").textContent=completed
+    ? "You correctly identified all 100 Marvel characters."
+    : `You correctly identified ${guessedIds.size} characters. Review the remaining answers below.`;
+  const resultLists=document.getElementById("resultLists");
+  resultLists.classList.toggle("hidden",completed);
+  document.getElementById("correctList").textContent=correct.length?correct.map(character=>character.name).join(" · "):"None";
+  document.getElementById("missedList").textContent=missed.length?missed.map(character=>character.name).join(" · "):"None";
+}
+
+function startNewGame(){
+  const previousOrder=gameOrder;
+  clearTimeout(advanceTimer);
+  gameOrder=shuffleCharacters(previousOrder);
+  currentIndex=0;
+  guessedIds=new Set();
+  advancing=false;
+  gameEnded=false;
+  quizView.classList.remove("hidden");
+  resultScreen.classList.remove("visible");
+  document.getElementById("resultLists").classList.remove("hidden");
+  answerInput.disabled=false;
+  renderCharacter();
+}
+
+answerInput.addEventListener("input",checkLiveAnswer);
+previousButton.addEventListener("click",()=>moveManually(-1));
+nextButton.addEventListener("click",()=>moveManually(1));
+restartButton.addEventListener("click",()=>{
+  if(window.confirm("Restart the quiz and shuffle all 100 characters again?"))startNewGame();
+  else focusAnswer();
+});
+giveUpButton.addEventListener("click",()=>{
+  if(window.confirm("Are you sure you want to reveal the remaining answers?"))finishGame(false);
+  else focusAnswer();
+});
+playAgainButton.addEventListener("click",startNewGame);
+document.addEventListener("keydown",event=>{
+  if(gameEnded||advancing||event.ctrlKey||event.metaKey||event.altKey)return;
+  if(document.activeElement!==answerInput&&event.key.length===1)answerInput.focus({preventScroll:true});
+});
+
+startNewGame();
+</script>
+</body>
+</html>
