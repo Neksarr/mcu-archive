@@ -251,6 +251,7 @@ const CHRONOLOGICAL_ORDER = [
   "Deadpool & Wolverine"
 ];
 const CHRONOLOGICAL_POSITION = new Map(CHRONOLOGICAL_ORDER.map((title,index)=>[title,index+1]));
+const SPECIAL_TIMELINE = new Set(["X-Men: Days of Future Past","Deadpool 2","Deadpool & Wolverine"]);
 
 const archive = document.getElementById("archive");
 const empty = document.getElementById("empty");
@@ -307,12 +308,13 @@ function render(){
         ${sorted.map(item=>{
           const status=statusOf(item);
           const badge=status==="nas"?`<span class="badge on">ON NAS</span>`:status==="upcoming"?`<span class="badge up">UPCOMING</span>`:`<span class="badge off">NOT ON NAS</span>`;
+          const special=SPECIAL_TIMELINE.has(item.title)?`<span class="badge special">★ SPECIAL TIMELINE</span>`:"";
           const position=chronological?CHRONOLOGICAL_POSITION.get(item.title):item.n;
           return `
           <article class="card">
             <div class="poster">${posterMarkup(item)}</div>
             <div class="card-body">
-              <div class="topline"><span class="entry">${chronological?"ORDER":"ENTRY"} ${String(position).padStart(2,"0")}</span>${badge}</div>
+              <div class="topline"><span class="entry">${chronological?"ORDER":"ENTRY"} ${String(position).padStart(2,"0")}</span>${badge}${special}</div>
               <h3>${esc(item.title)}</h3>
               <div class="meta">${esc(item.franchise)} &middot; ${esc(item.type)} &middot; ${esc(item.releaseDate)}</div>
               <div class="credits">${esc(item.credits)}</div>

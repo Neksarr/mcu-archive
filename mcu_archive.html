@@ -369,7 +369,7 @@ const items = [
 {n:53,phase:6,title:"Eyes of Wakanda",year:2025,type:"Series",credits:"NONE",episodes:"No episodes with an end-credit scene",onNas:false},
 {n:54,phase:6,title:"Wonder Man Season 1",year:2026,type:"Series",credits:"NONE",episodes:"No episodes with an end-credit scene",onNas:false},
 {n:55,phase:6,title:"Daredevil: Born Again Season 2",year:2026,type:"Series",credits:"NONE",episodes:"No episodes with an end-credit scene",onNas:false},
-{n:56,phase:6,title:"Spider-Man: Brand New Day",year:2026,type:"Movie",credits:"1 End Credit Scene",onNas:false},
+{n:56,phase:6,title:"Spider-Man: Brand New Day",year:2026,type:"Movie",credits:"1 End Credit Scene",onNas:true},
 
 {n:57,phase:6,title:"VisionQuest",year:2026,type:"Series",credits:"2 End Credit Scenes",episodes:"E08 ×2",onNas:false},
 {n:58,phase:6,title:"Avengers: Doomsday",year:2026,type:"Movie",credits:"TBA",onNas:false,upcoming:true},
@@ -446,7 +446,7 @@ const CHRONOLOGICAL_ORDER = [
   "Avengers: Secret Wars"
 ];
 const CHRONOLOGICAL_POSITION = new Map(CHRONOLOGICAL_ORDER.map((title,index)=>[title,index+1]));
-const SPECIAL_TIMELINE = new Set(["Loki Season 1","Loki Season 2","Deadpool & Wolverine","The Fantastic Four: First Steps"]);
+const SPECIAL_TIMELINE = new Set(["Avengers: Endgame","Loki Season 1","Loki Season 2","Deadpool & Wolverine","The Fantastic Four: First Steps"]);
 
 const archive = document.getElementById("archive");
 const empty = document.getElementById("empty");
@@ -502,7 +502,7 @@ function render(){
         ${group.map(item=>{
           const st=statusOf(item);
           const badge=st==="nas"?`<span class="badge on">ON NAS</span>`:st==="upcoming"?`<span class="badge up">UPCOMING</span>`:`<span class="badge off">NOT ON NAS</span>`;
-          const special=chronological&&SPECIAL_TIMELINE.has(item.title)?`<span class="badge special">★ SPECIAL TIMELINE</span>`:"";
+          const special=SPECIAL_TIMELINE.has(item.title)?`<span class="badge special">★ SPECIAL TIMELINE</span>`:"";
           const position=chronological?CHRONOLOGICAL_POSITION.get(item.title):item.n;
           return `
           <article class="card">
