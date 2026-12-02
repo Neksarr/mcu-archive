@@ -308,7 +308,7 @@ function render(){
         ${sorted.map(item=>{
           const status=statusOf(item);
           const badge=status==="nas"?`<span class="badge on">ON NAS</span>`:status==="upcoming"?`<span class="badge up">UPCOMING</span>`:`<span class="badge off">NOT ON NAS</span>`;
-          const special=SPECIAL_TIMELINE.has(item.title)?`<span class="badge special">★ SPECIAL TIMELINE</span>`:"";
+          const special=chronological&&SPECIAL_TIMELINE.has(item.title)?`<span class="badge special">★ SPECIAL TIMELINE</span>`:"";
           const position=chronological?CHRONOLOGICAL_POSITION.get(item.title):item.n;
           return `
           <article class="card">
